@@ -14,6 +14,7 @@ const leadSchema = z.object({
     nome_fantasia: z.string().trim().max(200).optional(),
     cnpj: z.string().optional(),
     ie: z.string().trim().max(30).optional(),
+    id_responsavel: z.string().uuid('Selecione um vendedor válido.'),
     email: z.string().trim().email('Informe um e-mail válido.').max(254),
     tel_cel: z.string().trim().min(8, 'Informe um telefone válido.').max(30),
     cep: z.string().trim().min(8, 'Informe o CEP.'),
@@ -40,6 +41,7 @@ export async function submitCustomerLead(formData: FormData) {
         nome_fantasia: field(formData, 'nome_fantasia'),
         cnpj: normalizeCnpj(field(formData, 'cnpj')),
         ie: field(formData, 'ie'),
+        id_responsavel: field(formData, 'id_responsavel'),
         email: field(formData, 'email'),
         tel_cel: field(formData, 'tel_cel'),
         cep: field(formData, 'cep').replace(/\D/g, ''),
@@ -69,6 +71,13 @@ export async function submitCustomerLead(formData: FormData) {
     }
 
     try {
+        const seller = await sql`
+            SELECT 1 FROM users
+            WHERE id = ${values.id_responsavel} AND id_grupo = 5
+            LIMIT 1
+        `;
+        if (!seller.rowCount) return { success: false, message: 'O vendedor selecionado não está mais disponível. Atualize a página e tente novamente.' };
+
         if (isCpf) {
             const existing = await sql`SELECT 1 FROM customers WHERE cpf = ${values.cpf} LIMIT 1`;
             if (existing.rowCount) return { success: false, message: 'Já existe um cadastro com este CPF.' };
@@ -93,7 +102,7 @@ export async function submitCustomerLead(formData: FormData) {
                 FROM new_customer
             ), new_contact AS (
                 INSERT INTO tb_costumer_contact (customer_id, id_responsavel, tel_cel, email)
-                SELECT id, NULL, ${values.tel_cel.replace(/[^\d+]/g, '')}, ${values.email}
+                SELECT id, ${values.id_responsavel}, ${values.tel_cel.replace(/[^\d+]/g, '')}, ${values.email}
                 FROM new_customer
             )
             SELECT id FROM new_customer

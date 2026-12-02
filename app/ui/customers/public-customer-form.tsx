@@ -4,10 +4,11 @@ import { useState, useTransition } from 'react';
 import { submitCustomerLead } from '@/app/lib/customers/public-action';
 import { useCepLookup, type CepAddress } from '@/app/ui/customers/use-cep-lookup';
 import { isValidCpf, isValidCnpj } from '@/app/lib/document-validation';
+import type { UsersRespon } from '@/app/lib/definitions';
 
 const inputClass = 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100';
 
-export default function PublicCustomerForm() {
+export default function PublicCustomerForm({ sellers }: { sellers: UsersRespon[] }) {
     const [documentType, setDocumentType] = useState<'cpf' | 'cnpj'>('cpf');
     const [message, setMessage] = useState('');
     const [success, setSuccess] = useState(false);
@@ -96,6 +97,12 @@ export default function PublicCustomerForm() {
             <section className="space-y-4">
                 <h2 className="text-base font-semibold text-gray-900">Contato</h2>
                 <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="text-sm font-medium text-gray-700 sm:col-span-2">Vendedor responsável *
+                        <select className={inputClass} name="id_responsavel" required defaultValue="">
+                            <option value="" disabled>Selecione um vendedor</option>
+                            {sellers.map((seller) => <option key={seller.id} value={seller.id}>{seller.name}</option>)}
+                        </select>
+                    </label>
                     <label className="text-sm font-medium text-gray-700">E-mail *<input className={inputClass} type="email" name="email" autoComplete="email" required maxLength={254} /></label>
                     <label className="text-sm font-medium text-gray-700">Telefone *<input className={inputClass} type="tel" name="tel_cel" autoComplete="tel" required maxLength={30} placeholder="(00) 00000-0000" /></label>
                 </div>

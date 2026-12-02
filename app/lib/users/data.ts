@@ -109,6 +109,7 @@ export async function fetchUsersById(id: string) {
 }
 
 export async function fetchUsersByIdVendedor() {
+    noStore();
 
     try {
         const data = await sql<UsersRespon>`
@@ -117,7 +118,8 @@ export async function fetchUsersByIdVendedor() {
         users.name
       FROM users
       JOIN user_group ON user_group.id_group = users.id_grupo
-      WHERE id_group = '5' ;
+      WHERE user_group.id_group = 5
+      ORDER BY users.name ASC;
     `;
         await new Promise((resolve) => setTimeout(resolve, 100));
         const users = data.rows;

@@ -239,6 +239,15 @@ export async function CreateCustomer(formInput: FormData, formDataCustomer: Form
     } = validatedFieldContact.data;
     //Fim - validnando campos contato do cliente
 
+    const seller = await sql`
+        SELECT 1 FROM users
+        WHERE id = ${validatedResponsavel} AND id_grupo = 5
+        LIMIT 1
+    `;
+    if (!seller.rowCount) {
+        return { message: 'Selecione um vendedor cadastrado.' };
+    }
+
     if (input === 'cpf') {
 
 

@@ -547,9 +547,10 @@ export default function Form({ usersVender }: { usersVender: UsersRespon[] }) {
                                 name="responsavel"
                                 value={formData.responsavel}
                                 onChange={handleChange}
+                                required
                                 className="block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
                             >
-                                <option value=" " >Selecione um responsavel</option>
+                                <option value="" disabled>Selecione um vendedor</option>
                                 {usersVender.map((response) => (
                                     <option key={response.id} value={response.id}>
                                         {response.name}
