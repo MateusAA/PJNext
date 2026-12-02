@@ -7,6 +7,8 @@ import { InvoicesTableSkeleton } from '@/app/ui/skeletons';
 import { Suspense } from 'react';
 import { fetchFilteredCustomers } from '@/app/lib/customers/data';
 import { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 
 export default async function Page ({
     searchParams,
@@ -23,9 +25,18 @@ export default async function Page ({
 
     return (
         <div className="w-full">
-            <h1 className={`${lusitana.className} mb-8 text-xl md:text-2xl`}>
-                Clientes
-            </h1>
+            <div className="mb-8 flex items-center justify-between gap-4">
+                <h1 className={`${lusitana.className} text-xl md:text-2xl`}>
+                    Clientes
+                </h1>
+                <Link
+                    href="/View/cadastro-cliente"
+                    className="flex h-10 items-center gap-2 rounded-lg border border-blue-600 px-4 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                    <span>Formulário de Cadastro</span>
+                    <ArrowTopRightOnSquareIcon className="h-5 w-5" />
+                </Link>
+            </div>
             <div className="mt-4 flex items-center justify-between gap-2 md:mt-8">
             <Search placeholder="Pesquisar clientes..." />
             <CreateCustomers />
