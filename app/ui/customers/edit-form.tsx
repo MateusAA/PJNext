@@ -131,11 +131,15 @@ export default function Form({ customer, usersVender }: { customer: CustomersFor
         e.preventDefault();
         setGlobalError(null);
 
-        if (documentType === 'cpf' && !isValidCpf(formData.cpf)) {
+        const submittedCpf = formData.cpf.replace(/\D/g, '');
+        const originalCpf = (customer.cpf ?? '').replace(/\D/g, '');
+        if (documentType === 'cpf' && !isValidCpf(submittedCpf) && submittedCpf !== originalCpf) {
             setGlobalError('CPF inválido. Confira os números digitados.');
             return;
         }
-        if (documentType === 'cnpj' && !isValidCnpj(formData.cnpj)) {
+        const submittedCnpj = formData.cnpj.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const originalCnpj = (customer.cnpj ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (documentType === 'cnpj' && !isValidCnpj(submittedCnpj) && submittedCnpj !== originalCnpj) {
             setGlobalError('CNPJ inválido. Confira os caracteres e dígitos verificadores.');
             return;
         }

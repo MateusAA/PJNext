@@ -384,10 +384,22 @@ export async function UpdateCustomer(formInput: FormData, formDataCustomer: Form
     const sanitizedRG = rg ? rg.replace(/[.-]/g, '') : '';
 
     if (input === 'cpf' && !isValidCpf(sanitizedCPF)) {
-        return { message: 'CPF inválido. Confira os números digitados.' };
+        const current = await sql<{ cpf: string | null }>`
+            SELECT cpf FROM customers WHERE id = ${id} LIMIT 1
+        `;
+        const currentCpf = normalizeCpf(current.rows[0]?.cpf ?? '');
+        if (currentCpf !== sanitizedCPF) {
+            return { message: 'CPF inválido. Confira os números digitados.' };
+        }
     }
     if (input === 'cnpj' && !isValidCnpj(sanitizedCNPJ)) {
-        return { message: 'CNPJ inválido. Confira os caracteres e dígitos verificadores.' };
+        const current = await sql<{ cnpj: string | null }>`
+            SELECT cnpj FROM customers WHERE id = ${id} LIMIT 1
+        `;
+        const currentCnpj = normalizeCnpj(current.rows[0]?.cnpj ?? '');
+        if (currentCnpj !== sanitizedCNPJ) {
+            return { message: 'CNPJ inválido. Confira os caracteres e dígitos verificadores.' };
+        }
     }
 
     // Se houver uma imagem, salve-a na pasta 'uploads/images'
