@@ -131,10 +131,13 @@ export default function ContactHistoryModal({
 
           {history && history.contacts.length > 0 && (
             <ol className="space-y-4">
-              {history.contacts.map((contact, index) => (
-                <li key={`${contact.created_at}-${index}`} className="relative rounded-xl border border-gray-200 p-4">
+              {history.contacts.map((contact) => (
+                <li key={contact.id} className="relative rounded-xl border border-gray-200 p-4">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap gap-2">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                        Protocolo ATD-{String(contact.id).padStart(6, '0')}
+                      </span>
                       <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-800">
                         {contact.treatment_description}
                       </span>

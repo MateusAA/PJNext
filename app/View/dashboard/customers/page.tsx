@@ -9,6 +9,9 @@ import { fetchFilteredCustomers } from '@/app/lib/customers/data';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
+import { getUser } from '@/app/lib/DAL';
+import { fetchUsersByIdVendedor } from '@/app/lib/users/data';
+import SellerFilter from '@/app/ui/customers/seller-filter';
 
 export default async function Page ({
     searchParams,
@@ -16,12 +19,19 @@ export default async function Page ({
     searchParams ?: {
         query?: string;
         page?: string;
+        seller?: string;
     };
 }) {
     const query = searchParams?.query || '';
     const currentPage = Number(searchParams?.page) || 1;
+    const user = await getUser();
+    const isSeller = user.id_grupo === 5;
+    const sellerId = isSeller ? user.id : searchParams?.seller || null;
 
-    const customers = await fetchFilteredCustomers(query);
+    const [customers, sellers] = await Promise.all([
+        fetchFilteredCustomers(query, sellerId),
+        isSeller ? Promise.resolve([]) : fetchUsersByIdVendedor(),
+    ]);
 
     return (
         <div className="w-full">
@@ -37,9 +47,10 @@ export default async function Page ({
                     <ArrowTopRightOnSquareIcon className="h-5 w-5" />
                 </Link>
             </div>
-            <div className="mt-4 flex items-center justify-between gap-2 md:mt-8">
-            <Search placeholder="Pesquisar clientes..." />
-            <CreateCustomers />
+            <div className="mt-4 flex flex-col gap-2 md:mt-8 md:flex-row md:items-center">
+                <Search placeholder="Pesquisar clientes..." />
+                {!isSeller && <SellerFilter sellers={sellers} />}
+                <CreateCustomers />
             </div>
             {<Suspense key={query + currentPage} fallback={<InvoicesTableSkeleton />}>
             <Table customers={customers} />

@@ -9,6 +9,7 @@ import bcrypt from 'bcrypt';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { FormattedContactCustomersHistoryContact } from '@/app/lib/definitions';
+import { getUser } from '@/app/lib/DAL';
 
 export async function fetchCustomerContactHistory(customerId: string) {
     const validatedId = z.string().uuid().safeParse(customerId);
@@ -17,9 +18,20 @@ export async function fetchCustomerContactHistory(customerId: string) {
     }
 
     try {
+        const user = await getUser();
+        if (user.id_grupo === 5) {
+            const ownership = await sql`
+                SELECT 1 FROM tb_costumer_contact
+                WHERE customer_id = ${validatedId.data} AND id_responsavel = ${user.id}
+                LIMIT 1
+            `;
+            if (!ownership.rowCount) throw new Error('Você não tem acesso a este cliente.');
+        }
+
         const [historyData, responsibleData] = await Promise.all([
             sql<FormattedContactCustomersHistoryContact>`
                 SELECT
+                    customer_contacts.id,
                     customer_contacts.message,
                     customer_contacts.created_at,
                     tb_treatment_type.description AS treatment_description,
@@ -73,6 +85,7 @@ export type State = {
         message?: string[];
     };
     message?: string | null;
+    protocol?: string | null;
 };
 
 export async function createReturn(prevState: State, formData: FormData) {
@@ -94,20 +107,33 @@ export async function createReturn(prevState: State, formData: FormData) {
     const { typeTreatment_id, typeReturn_id, message, id_customer } = validatedFields.data;
 
     try {
-        await sql`
+        const user = await getUser();
+        if (user.id_grupo === 5) {
+            const ownership = await sql`
+                SELECT 1 FROM tb_costumer_contact
+                WHERE customer_id = ${id_customer} AND id_responsavel = ${user.id}
+                LIMIT 1
+            `;
+            if (!ownership.rowCount) {
+                return { message: 'Você não tem acesso a este cliente.' };
+            }
+        }
+
+        const result = await sql<{ id: number }>`
     INSERT INTO customer_contacts (message, created_at, customer_id_uuid, treatment_type, return_type)
     VALUES (${message}, NOW(), ${id_customer}, ${typeTreatment_id}, ${typeReturn_id} )
+    RETURNING id
   `;
+
+        const protocol = `ATD-${String(result.rows[0].id).padStart(6, '0')}`;
+        revalidatePath(`/View/dashboard/contato/${id_customer}/edit`);
+        revalidatePath('/View/dashboard/contato');
+        return { message: 'Retorno registrado com sucesso.', protocol };
     } catch (error) {
         return {
             message: 'Database Error: Failed to Create Contact.'
         };
     }
-
-
-    revalidatePath(`/View/dashboard/contato/${id_customer}/edit`);
-    revalidatePath('/View/dashboard/contato');
-    return { message: 'Retorno registrado com sucesso.' };
 }
 
 

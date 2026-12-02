@@ -11,6 +11,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { fetchCPForCNPJ } from './data';
 import { isValidCpf, isValidCnpj, normalizeCpf, normalizeCnpj } from '@/app/lib/document-validation';
+import { getUser } from '@/app/lib/DAL';
 
 
 
@@ -239,6 +240,11 @@ export async function CreateCustomer(formInput: FormData, formDataCustomer: Form
     } = validatedFieldContact.data;
     //Fim - validnando campos contato do cliente
 
+    const currentUser = await getUser();
+    if (currentUser.id_grupo === 5 && validatedResponsavel !== currentUser.id) {
+        return { message: 'Vendedores só podem vincular o cadastro ao próprio usuário.' };
+    }
+
     const seller = await sql`
         SELECT 1 FROM users
         WHERE id = ${validatedResponsavel} AND id_grupo = 5
@@ -352,6 +358,15 @@ export async function CreateCustomer(formInput: FormData, formDataCustomer: Form
 export async function deleteCustomer(id: string) {
 
     try {
+        const user = await getUser();
+        if (user.id_grupo === 5) {
+            const ownership = await sql`
+                SELECT 1 FROM tb_costumer_contact
+                WHERE customer_id = ${id} AND id_responsavel = ${user.id}
+                LIMIT 1
+            `;
+            if (!ownership.rowCount) return { message: 'Você não tem acesso a este cliente.' };
+        }
         await sql`DELETE FROM customers WHERE id = ${id}`;
         await sql`DELETE FROM tb_costumer_andress WHERE customer_id = ${id}`;
         await sql`DELETE FROM tb_costumer_contact WHERE customer_id = ${id}`;
@@ -366,6 +381,16 @@ export async function deleteCustomer(id: string) {
 
 
 export async function UpdateCustomer(formInput: FormData, formDataCustomer: FormData, formDataAndress: FormData, formDataContact: FormData, id: string) {
+    const user = await getUser();
+    if (user.id_grupo === 5) {
+        const ownership = await sql`
+            SELECT 1 FROM tb_costumer_contact
+            WHERE customer_id = ${id} AND id_responsavel = ${user.id}
+            LIMIT 1
+        `;
+        if (!ownership.rowCount) return { message: 'Você não tem acesso a este cliente.' };
+    }
+
     const input = formInput.get('documentType') as string | null;
     // Extraindo os dados do FormData e garantindo que são strings
     const cpf = formDataCustomer.get('cpf') as string | null;

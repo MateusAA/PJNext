@@ -199,6 +199,7 @@ export type FormattedContactCustomersHistory = {
   name_resp: string;
 };
 export type FormattedContactCustomersHistoryContact = {
+  id: number;
   message: string;
   created_at: string;
   treatment_description: string;

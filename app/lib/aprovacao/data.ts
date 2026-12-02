@@ -17,6 +17,7 @@ import {
 } from '@/app/lib/definitions';
 import { formatCurrency } from '@/app/lib/utils';
 import { unstable_noStore as noStore } from 'next/cache';
+import { getUser } from '@/app/lib/DAL';
 
 
 
@@ -41,6 +42,8 @@ export async function fetchCustomers() {
 
 export async function fetchFilteredCustomersAprov(query: string) {
     try {
+        const user = await getUser();
+        const sellerId = user.id_grupo === 5 ? user.id : null;
         const data = await sql<FormattedCustomersTableAp>`
 		SELECT
 		  customers.id,
@@ -50,8 +53,17 @@ export async function fetchFilteredCustomersAprov(query: string) {
 		  customers.status_id
 		FROM customers
 		WHERE
-		  customers.name ILIKE ${`%${query}%`} OR
-        customers.email ILIKE ${`%${query}%`}
+          (${sellerId}::text IS NULL OR EXISTS (
+            SELECT 1 FROM tb_costumer_contact seller_contact
+            WHERE seller_contact.customer_id = customers.id
+              AND seller_contact.id_responsavel::text = ${sellerId}
+          ))
+          AND (
+		    customers.name ILIKE ${`%${query}%`} OR
+            customers.email ILIKE ${`%${query}%`} OR
+            customers.razao_social ILIKE ${`%${query}%`} OR
+            customers.nome_fantasia ILIKE ${`%${query}%`}
+          )
 		GROUP BY customers.id, customers.name, customers.email, customers.image_url
 		ORDER BY customers.name ASC
 	  `;

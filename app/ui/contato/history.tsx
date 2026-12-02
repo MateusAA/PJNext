@@ -59,16 +59,19 @@ export default function ContactHistory({
                     </div>
                 </div>
                 <br />
-                {contactMessage.map((msg, index) => {
+                {contactMessage.map((msg) => {
                     // Tente criar um objeto Date a partir de msg.created_at
                     const createdAt = new Date(msg.created_at);
 
                     return (
                         <div
-                            key={index}
+                            key={msg.id}
                             className={`${lusitana.className} truncate rounded-xl bg-white px-4 py-1 text-1xl border border-gray-300 mb-4`}
                         >
                             <div className="flex p-4">
+                                <div className="mr-14 font-semibold">
+                                    Protocolo ATD-{String(msg.id).padStart(6, '0')}
+                                </div>
                                 {/* Div para a mensagem do contato */}
                                 <div className="mr-14">
                                     {msg.message} {/* Substitua "msg.message" pela propriedade correta */}

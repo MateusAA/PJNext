@@ -1,11 +1,14 @@
 import Form from '@/app/ui/customers/create-form';
 import Breadcrumbs from '@/app/ui/invoices/breadcrumbs';
-import { fetchCustomers } from '@/app/lib/customers/data';
 import { fetchUsersByIdVendedor } from '@/app/lib/users/data';
+import { getUser } from '@/app/lib/DAL';
 
 export default async function Page() {
-    const customers = await fetchCustomers();
-    const usersVender = await fetchUsersByIdVendedor();
+    const user = await getUser();
+    const sellers = await fetchUsersByIdVendedor();
+    const usersVender = user.id_grupo === 5
+        ? sellers.filter((seller) => seller.id === user.id)
+        : sellers;
 
     return (
         <main>

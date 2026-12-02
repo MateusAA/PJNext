@@ -4,6 +4,7 @@ import { sql } from '@vercel/postgres';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { sendCustomerDecisionEmail } from '@/app/lib/customer-decision-email';
+import { getUser } from '@/app/lib/DAL';
 
 type CustomerDecisionRecord = {
     name: string | null;
@@ -14,8 +15,20 @@ type CustomerDecisionRecord = {
 };
 
 export async function AprovCustomer(id: string, status_id: string) {
+    const user = await getUser();
     if (!['1', '2', '3'].includes(status_id)) {
         redirect('/View/dashboard/aprovacao?emailStatus=invalid_transition');
+    }
+
+    if (user.id_grupo === 5) {
+        const ownership = await sql`
+            SELECT 1 FROM tb_costumer_contact
+            WHERE customer_id = ${id} AND id_responsavel = ${user.id}
+            LIMIT 1
+        `;
+        if (!ownership.rowCount) {
+            redirect('/View/dashboard/aprovacao?emailStatus=not_assigned');
+        }
     }
 
     let notificationStatus = 'not_applicable';

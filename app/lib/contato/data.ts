@@ -8,8 +8,9 @@ import {
     FormattedChartContact
 } from '@/app/lib/definitions';
 import { unstable_noStore as noStore } from 'next/cache';
+import { getUser } from '@/app/lib/DAL';
 
-export async function fetchCustomersContact(query: string) {
+export async function fetchCustomersContact(query: string, sellerId: string | null = null) {
 
     noStore();
     try {
@@ -30,9 +31,13 @@ export async function fetchCustomersContact(query: string) {
         LEFT JOIN
             customer_contacts ON customers.id = customer_contacts .customer_id_uuid
         WHERE 
-            customers.status_id = '1' AND (
+            customers.status_id = '1'
+            AND (${sellerId}::text IS NULL OR tb_costumer_contact.id_responsavel::text = ${sellerId})
+            AND (
             customers.name ILIKE ${`%${query}%`} OR
-            customers.email ILIKE ${`%${query}%`}
+            customers.email ILIKE ${`%${query}%`} OR
+            customers.razao_social ILIKE ${`%${query}%`} OR
+            customers.nome_fantasia ILIKE ${`%${query}%`}
     )
         GROUP BY
             customers.name,
@@ -93,6 +98,8 @@ export async function fetchReturnType() {
 export async function fetchCustomersHistoryContact(id: string) {
 
     try {
+        const user = await getUser();
+        const sellerId = user.id_grupo === 5 ? user.id : null;
         const data = await sql<FormattedContactCustomersHistory>`
        SELECT
             customers.name,
@@ -112,6 +119,7 @@ export async function fetchCustomersHistoryContact(id: string) {
         LEFT JOIN
             users ON users.id = tb_costumer_contact.id_responsavel::uuid
         WHERE customers.id = ${id}
+          AND (${sellerId}::text IS NULL OR tb_costumer_contact.id_responsavel::text = ${sellerId})
         
     `;
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -126,8 +134,11 @@ export async function fetchCustomersHistoryContact(id: string) {
 export async function fetchCustomersHistoryContactMessage(id: string) {
 
     try {
+        const user = await getUser();
+        const sellerId = user.id_grupo === 5 ? user.id : null;
         const data = await sql<FormattedContactCustomersHistoryContact>`
         SELECT
+            customer_contacts.id,
             customer_contacts.message,
             customer_contacts.created_at,
             tb_treatment_type.description AS treatment_description,
@@ -138,6 +149,11 @@ export async function fetchCustomersHistoryContactMessage(id: string) {
         INNER JOIN tb_return_type
             ON tb_return_type.return_type_id_uuid = customer_contacts.return_type
         WHERE customer_contacts.customer_id_uuid = ${id}
+          AND (${sellerId}::text IS NULL OR EXISTS (
+            SELECT 1 FROM tb_costumer_contact
+            WHERE tb_costumer_contact.customer_id = customer_contacts.customer_id_uuid
+              AND tb_costumer_contact.id_responsavel::text = ${sellerId}
+          ))
         ORDER BY customer_contacts.created_at DESC
         
     `;
@@ -153,6 +169,8 @@ export async function fetchCustomersHistoryContactMessage(id: string) {
 export async function fetchChartContact() {
     noStore();
     try {
+        const user = await getUser();
+        const sellerId = user.id_grupo === 5 ? user.id : null;
         const data = await sql<FormattedChartContact>`
             SELECT
                 customer_contacts.customer_id_uuid AS customer_id,
@@ -173,6 +191,11 @@ export async function fetchChartContact() {
                 ON tb_treatment_type.treatment_type_id_uuid = customer_contacts.treatment_type
             INNER JOIN tb_return_type
                 ON tb_return_type.return_type_id_uuid = customer_contacts.return_type
+            WHERE (${sellerId}::text IS NULL OR EXISTS (
+                SELECT 1 FROM tb_costumer_contact
+                WHERE tb_costumer_contact.customer_id = customer_contacts.customer_id_uuid
+                  AND tb_costumer_contact.id_responsavel::text = ${sellerId}
+            ))
             ORDER BY customer_contacts.created_at DESC
         `;
         await new Promise((resolve) => setTimeout(resolve, 100));

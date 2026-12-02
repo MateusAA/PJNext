@@ -7,10 +7,37 @@ import {
 import CustomerAvatar from '@/app/ui/customers/customer-avatar';
 import { useEffect, useState } from 'react';
 import { ClockIcon, PencilIcon, CogIcon, UserGroupIcon } from '@heroicons/react/24/outline';
-import { useFormState } from 'react-dom';
+import { useFormState, useFormStatus } from 'react-dom';
 import { createReturn } from '@/app/lib/contato/action';
 import ContactHistoryModal from '@/app/ui/contato/contact-history-modal';
 import { useRouter } from 'next/navigation';
+
+function ContactSubmitFeedback() {
+    const { pending } = useFormStatus();
+
+    if (!pending) return null;
+
+    return (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-lg bg-white/90" role="status" aria-live="polite">
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+            <span className="text-sm font-medium text-gray-700">Registrando retorno...</span>
+        </div>
+    );
+}
+
+function ContactSubmitButton() {
+    const { pending } = useFormStatus();
+
+    return (
+        <button
+            type="submit"
+            disabled={pending}
+            className="rounded-md bg-blue-600 px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60"
+        >
+            {pending ? 'Registrando...' : 'Registrar'}
+        </button>
+    );
+}
 
 
 
@@ -24,9 +51,11 @@ export default function CustomersTable({
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedCustomer, setSelectedCustomer] = useState<FormattedContactCustomersTable | null>(null);
     const [historyCustomer, setHistoryCustomer] = useState<FormattedContactCustomersTable | null>(null);
+    const [successProtocol, setSuccessProtocol] = useState<string | null>(null);
     const router = useRouter();
 
     const openModal = (customer: FormattedContactCustomersTable) => {
+        setSuccessProtocol(null);
         setSelectedCustomer(customer);
         setIsModalOpen(true);
     };
@@ -40,11 +69,17 @@ export default function CustomersTable({
     const [state, dispatch] = useFormState(createReturn, initialState);
 
     useEffect(() => {
-        if (state.message === 'Retorno registrado com sucesso.') router.refresh();
+        if (state.message === 'Retorno registrado com sucesso.') {
+            setIsModalOpen(false);
+            setSelectedCustomer(null);
+            setSuccessProtocol(state.protocol ?? null);
+            router.refresh();
+        }
     }, [router, state.message]);
 
     const registerReturnFromHistory = () => {
         if (!historyCustomer) return;
+        setSuccessProtocol(null);
         setSelectedCustomer(historyCustomer);
         setHistoryCustomer(null);
         setIsModalOpen(true);
@@ -52,6 +87,12 @@ export default function CustomersTable({
 
     return (
         <div className="mt-6 flow-root">
+            {successProtocol && (
+                <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status" aria-live="polite">
+                    <span>Retorno registrado. Protocolo <strong>{successProtocol}</strong>.</span>
+                    <button type="button" onClick={() => setSuccessProtocol(null)} className="font-medium hover:underline">Fechar</button>
+                </div>
+            )}
             <div className="overflow-x-auto">
                 <div className="inline-block min-w-full align-middle">
                     <div className="overflow-hidden rounded-md bg-gray-50 p-2 md:pt-0">
@@ -172,7 +213,8 @@ export default function CustomersTable({
                         <h2 className="text-xl font-semibold mb-4">
                             Registrar Retorno para {selectedCustomer.name || selectedCustomer.nome_fantasia}
                         </h2>
-                        <form action={dispatch}>
+                        <form action={dispatch} className="relative">
+                            <ContactSubmitFeedback />
                             <input type="hidden" value={selectedCustomer.id} id='id_customer' name='id_customer' />
                             <div className="relative mt-2 rounded-md">
                                 <label htmlFor="feedback" className="block text-sm font-medium text-gray-700">
@@ -265,14 +307,9 @@ export default function CustomersTable({
                                 >
                                     Cancelar
                                 </button>
-                                <button
-                                    type="submit"
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-md"
-                                >
-                                    Registrar
-                                </button>
+                                <ContactSubmitButton />
                             </div>
-                            {state.message && (
+                            {state.message && state.message !== 'Retorno registrado com sucesso.' && (
                                 <p role="status" className={`mt-3 text-sm ${state.message === 'Retorno registrado com sucesso.' ? 'text-green-700' : 'text-red-600'}`}>
                                     {state.message}
                                 </p>
