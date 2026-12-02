@@ -15,7 +15,7 @@ import {
 import { Button } from '@/app/ui/button';
 import { lusitana } from '@/app/ui/font';
 import { updateInvoice } from '@/app/lib/invoices/action';
-import Image from 'next/image';
+import CustomerAvatar from '@/app/ui/customers/customer-avatar';
 
 export default function ContactHistory({
     contact,
@@ -30,11 +30,8 @@ export default function ContactHistory({
                 <div className="flex p-4">
                     {/* Div para a imagem do contato */}
                     <div className="mr-14">
-                        <Image
+                        <CustomerAvatar
                             src={contact.image_url}
-                            className="rounded-full"
-                            width={45}
-                            height={45}
                             alt={`${contact.name}'s profile picture`}
                         />
                     </div>

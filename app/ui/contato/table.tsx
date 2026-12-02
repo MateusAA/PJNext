@@ -1,10 +1,10 @@
 'use client'
-import Image from 'next/image';
 import {
     FormattedContactCustomersTable,
     FormattedTypeTreatment,
     FormattedtypeReturn
 } from '@/app/lib/definitions';
+import CustomerAvatar from '@/app/ui/customers/customer-avatar';
 import { useEffect, useState } from 'react';
 import { ClockIcon, PencilIcon, CogIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 import { useFormState } from 'react-dom';
@@ -65,12 +65,9 @@ export default function CustomersTable({
                                         <div>
                                             <div className="mb-2 flex items-center">
                                                 <div className="flex items-center gap-3">
-                                                    <Image
+                                                    <CustomerAvatar
                                                         src={contacts.image_url}
-                                                        className="rounded-full"
-                                                        alt={`${contacts.name}'s profile picture`}
-                                                        width={28}
-                                                        height={28}
+                                                        alt={`${contacts.name || contacts.nome_fantasia}'s profile picture`}
                                                     />
                                                     <p>{contacts.name === null ? contacts.nome_fantasia : contacts.name}</p>
                                                 </div>
@@ -122,12 +119,9 @@ export default function CustomersTable({
                                     <tr key={contacts.id} className="group">
                                         <td className="whitespace-nowrap bg-white py-5 pl-4 pr-3 text-sm sm:pl-6">
                                             <div className="flex items-center gap-3">
-                                                <Image
+                                                <CustomerAvatar
                                                     src={contacts.image_url}
-                                                    className="rounded-full"
-                                                    alt={`${contacts.name}'s profile picture`}
-                                                    width={28}
-                                                    height={28}
+                                                    alt={`${contacts.name || contacts.nome_fantasia}'s profile picture`}
                                                 />
                                                 <p>{contacts.name === null ? contacts.nome_fantasia : contacts.name}</p>
                                             </div>

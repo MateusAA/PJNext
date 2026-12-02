@@ -28,6 +28,10 @@ export default function Form({ customer, usersVender }: { customer: CustomersFor
 
     console.log(customer);
 
+    const responsavelNome = customer.nameRes
+        || usersVender.find((user) => user.id === customer.id_responsavel)?.name
+        || (customer.id_responsavel ? 'Vendedor vinculado' : 'Não informado');
+
 const aprov_id = '1';
 const rep_id = '2';
 
@@ -460,26 +464,12 @@ const rep_id = '2';
                             Resposanvel pelo Cliente
                         </label>
                         <div className="relative mt-2 rounded-md">
-                            <select
+                            <input
                                 id="responsavel"
-                                name="responsavel"
-                                value={formData.responsavel}
-                                onChange={handleChange}
-                                className="block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                                disabled
-                            >
-                                <option value="" disabled>Selecione um responsavel</option>
-                                {customer.id_responsavel && !usersVender.some((user) => user.id === customer.id_responsavel) && (
-                                    <option value={customer.id_responsavel}>
-                                        {customer.nameRes || 'Responsável atual'}
-                                    </option>
-                                )}
-                                {usersVender.map((response) => (
-                                    <option key={response.id} value={response.id}>
-                                        {response.name}
-                                    </option>
-                                ))}
-                            </select>
+                                value={responsavelNome}
+                                readOnly
+                                className="block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2"
+                            />
                             <PhoneIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
 
                         </div>

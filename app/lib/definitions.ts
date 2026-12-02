@@ -169,7 +169,7 @@ export type FormattedContactCustomersTable = {
   name: string;
   nome_fantasia: string;
   email: string;
-  image_url: string;
+  image_url: string | null;
   tel_cel: string;
   id_responsavel: string;
   message: string;
@@ -191,7 +191,7 @@ export type FormattedContactCustomersHistory = {
   name: string;
   nome_fantasia: string;
   email: string;
-  image_url: string;
+  image_url: string | null;
   tel_cel: string;
   id_responsavel: string;
   cpf: string;
