@@ -595,6 +595,11 @@ export default function Form({ customer, usersVender }: { customer: CustomersFor
                                 className="block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
                             >
                                 <option value="" disabled>Selecione um responsavel</option>
+                                {customer.id_responsavel && !usersVender.some((user) => user.id === customer.id_responsavel) && (
+                                    <option value={customer.id_responsavel}>
+                                        {customer.nameRes || 'Responsável atual'}
+                                    </option>
+                                )}
                                 {usersVender.map((response) => (
                                     <option key={response.id} value={response.id}>
                                         {response.name}

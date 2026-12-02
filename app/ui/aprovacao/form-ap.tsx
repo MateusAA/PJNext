@@ -469,6 +469,11 @@ const rep_id = '2';
                                 disabled
                             >
                                 <option value="" disabled>Selecione um responsavel</option>
+                                {customer.id_responsavel && !usersVender.some((user) => user.id === customer.id_responsavel) && (
+                                    <option value={customer.id_responsavel}>
+                                        {customer.nameRes || 'Responsável atual'}
+                                    </option>
+                                )}
                                 {usersVender.map((response) => (
                                     <option key={response.id} value={response.id}>
                                         {response.name}
